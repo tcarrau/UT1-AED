@@ -1,0 +1,23 @@
+Analiza el orden del tiempo de ejecución del siguiente algoritmo :
+
+
+otraFunción(claveAbuscar)
+    inicio <- 0 | O(1)
+    fin <- N - 1 | O(1)
+    mientras inicio <= fin hacer | O(logn)
+        medio <- (inicio + fin) div 2 | O(1)
+        si (arreglo[medio] < claveAbuscar) entonces | O(1)
+            inicio <- medio + 1 | O(1)
+        sino
+            si (arreglo[medio] > claveAbuscar) entonces | O(1)
+                fin <- medio - 1 | O(1)
+            Sino
+                devolver medio | O(1)
+            fin si
+        fin si
+    fin mientras
+    devolver -1 | O(1)
+fin
+
+
+El orden en tiempo de ejecución es: log n 

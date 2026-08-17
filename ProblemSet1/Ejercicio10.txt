@@ -1,0 +1,35 @@
+Ejercicio 10
+La/el Arquitect@ decidió implementar con listas con encadenamiento simple y solicita
+desarrollar un algoritmo de alta de un nuevo libro. Requisitos:
+• Descripción de alto nivel.
+• Precondiciones y postcondiciones.
+• Seudocódigo detallado.
+
+
+Alta de libro:
+Inserta un nuevo nodo con un libro no nulo en el primer lugar de la lista. No acepta duplicados
+
+
+
+Precondiciones:
+El libro no es Null.
+No acepta un libro que ya esta en la lista.
+
+Postcondiciones:
+El libro queda guardado en la lista en el primer lugar.
+La lista aumenta en 1 el tamaño.
+
+Seudocodigo:
+
+InsertarNuevoLibro (Libro nuevo){
+    Si nuevoLibro = nulo entonces
+        lanzar excepcion "El libro no puede ser nulo"
+    fin si
+
+    Nodo nuevoNodo = new Nodo;
+    nuevoNodo.dato = nuevo;
+    nuevoNodo.siguiente = biblioteca.primero;
+    biblioteca.primero = nuevoNodo;
+}
+
+

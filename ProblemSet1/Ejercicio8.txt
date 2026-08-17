@@ -1,0 +1,54 @@
+A) ¿Qué hace el siguiente código?
+
+public void myFunction(int i) {
+    Nodo nodo = new Nodo(i, this.primero);
+    this.primero = nodo;
+}
+
+
+a. Agregar un nodo a continuación del nodo “cabeza”.
+b. Quitar el nodo de la lista.
+c. Agregar un nodo al principio de la lista. //OPCION CORRECTA
+d. Agregar un nodo al final de la lista.
+
+
+B) En una lista circular, el siguiente fragmento de código Java:
+
+actual = this.primero;
+while (actual.siguiente != null) {
+    actual = actual.siguiente;
+}    
+actual.siguiente = otroNodo;
+otroNodo.siguiente = null;
+
+
+Posibles interpretaciones:
+a. Puede arrojar un resultado correcto si la lista fuera doblemente enlazada.
+b. Debe necesariamente usar un nodo especial de cabecera para que el resultado
+sea correcto.
+c. Puede dar un error en tiempo de ejecución si actual termina siendo null al
+terminar el bucle.
+d. Aunque actual no sea null al inicio, ejecuta indefinidamente. //OPCION CORRECTA
+
+
+C) En una lista enlazada simple, el siguiente fragmento de código Java:
+
+temporal.siguiente = actual.siguiente;
+actual.siguiente = temporal;
+
+Posibles interpretaciones:
+a. Elimina de la lista al nodo actual.  
+b. Elimina de la lista al nodo temporal.
+c. Inserta el nodo actual a continuación del nodo temporal.
+d. Inserta el nodo temporal a continuación del nodo actual.  //OPCION CORRECTA  
+
+D) En una lista enlazada simple, el siguiente fragmento de código Java:
+
+temporal = actual.siguiente;
+actual.siguiente = temporal.siguiente;
+
+Posibles interpretaciones:
+a. Elimina de la lista al nodo temporal. //OPCION CORRECTA  
+b. Elimina de la lista al nodo actual. 
+c. Inserta el nodo actual a continuación del nodo temporal.
+d. Inserta el nodo temporal a continuación del nodo actual.
