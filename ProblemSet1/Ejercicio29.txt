@@ -1,0 +1,138 @@
+Ejercicio 29
+Código Java completo en ProblemSet1/ejercicio29/ (Division, EstadoJugador, Jugador,
+ResultadoConvocatoria, GestorConvocatoria, GestorConvocatoriaTest).
+
+1) Clases y enumerados
+
+Division (enum): BRONCE, PLATA, ORO, PLATINO, DIAMANTE
+
+EstadoJugador (enum): HABILITADO, LESIONADO, SUSPENDIDO.
+
+Jugador: nombre, division, partidasJugadas, estado, y ordenRegistro (posición en la que se
+registró en la plataforma, 0 = primero). ordenRegistro es necesario porque, una vez que se
+filtra y ordena el catálogo, se pierde el orden original en el que llegó cada jugador; sin
+guardarlo no habría forma de desempatar por "quien se registró primero".
+
+ResultadoConvocatoria: titulares, suplentes, convocadosPendientes (las tres TDALista<Jugador>)
+y deficit (calculado en el constructor, no hace falta que lo arme el llamador).
+
+GestorConvocatoria: la clase con el método armarConvocatoria(...).
+
+2) Criterio de prioridad en el jugador
+
+Jugador implementa Comparable<Jugador> y en compareTo aplica, en orden, exactamente los tres
+criterios del enunciado: mayor división, luego menor cantidad de partidas jugadas, luego menor
+ordenRegistro. Ponerlo ahí (y no como un Comparator suelto en GestorConvocatoria) hace que
+cualquier lugar que necesite ordenar jugadores por prioridad use siempre el mismo criterio, y
+que cambiarlo sea tocar un solo método (ver punto 7).
+
+3) armarConvocatoria: estructuras, contrato y seudocódigo
+
+Estructuras usadas: TDALista<Jugador>, implementadas con ListaArray (la misma que se usó en
+el resto del curso). agregar() al final y obtener(i) son O(1), que es todo lo que necesita el
+algoritmo: arma listas auxiliares recorriéndolas de punta a punta, sin insertar ni borrar en
+posiciones intermedias. Para el orden de prioridad se usa el método ordenar(comparator) que ya
+provee el TDA (con el criterio de Jugador.compareTo, ver punto 2); no hace falta saber cómo
+ordena por dentro, se lo usa tal cual lo expone la interfaz.
+
+Precondiciones:
+- jugadores no es null (puede estar vacía; no es un error).
+- Cada Jugador de la lista tiene división, estado, partidas jugadas y ordenRegistro válidos.
+
+Postcondiciones:
+- titulares tiene como máximo 20 jugadores, todos habilitados, en orden de prioridad.
+- suplentes tiene el resto de los jugadores habilitados (sin límite), en orden de prioridad.
+- convocadosPendientes solo tiene jugadores lesionados o suspendidos, y solo si faltaron
+  habilitados para llegar a 20; se toman en orden de mejor división.
+- titulares.tamaño() + convocadosPendientes.tamaño() <= 20.
+- deficit = max(0, 20 - (titulares.tamaño() + convocadosPendientes.tamaño())); nunca se lanza
+  una excepción por no llegar a 20 convocados.
+- La lista jugadores recibida no se modifica.
+
+Seudocódigo:
+
+armarConvocatoria(jugadores)
+    habilitados <- lista vacía
+    noHabilitados <- lista vacía
+    para i <- 0 hasta jugadores.tamaño()-1 hacer         | O(n)
+        j <- jugadores.obtener(i)
+        si j.estaHabilitado() entonces habilitados.agregar(j)
+        sino noHabilitados.agregar(j)
+        fin si
+    fin para
+
+    habilitadosOrdenados <- habilitados.ordenar(prioridad)       | O(h log h)
+    noHabilitadosOrdenados <- noHabilitados.ordenar(prioridad)   | O(m log m)
+
+    titulares <- lista vacía
+    suplentes <- lista vacía
+    para i <- 0 hasta habilitadosOrdenados.tamaño()-1 hacer       | O(h)
+        j <- habilitadosOrdenados.obtener(i)
+        si titulares.tamaño() < 20 entonces titulares.agregar(j)
+        sino suplentes.agregar(j)
+        fin si
+    fin para
+
+    pendientes <- lista vacía
+    i <- 0
+    mientras i < noHabilitadosOrdenados.tamaño()                  | O(min(20, m))
+             y titulares.tamaño()+pendientes.tamaño() < 20 hacer
+        pendientes.agregar(noHabilitadosOrdenados.obtener(i))
+        i <- i + 1
+    fin mientras
+
+    devolver ResultadoConvocatoria(titulares, suplentes, pendientes)   // calcula el déficit
+fin
+
+4) Orden de tiempo de ejecución
+
+Con n = jugadores.tamaño(), h = cantidad de habilitados y m = n - h:
+- Clasificar en habilitados/no habilitados: recorre el catálogo una vez, obtener(i) y agregar()
+  son O(1) en ListaArray -> O(n).
+- Ordenar ambos grupos con ordenar(comparator): el método de ListaArray compara cada elemento
+  contra los anteriores en un bucle anidado, así que su costo es O(h²) y O(m²) respectivamente;
+  en el peor caso, O(n²).
+- Repartir titulares/suplentes: recorre habilitadosOrdenados una vez con obtener(i), O(1) cada
+  acceso -> O(h).
+- Completar pendientes: a lo sumo min(20, m) accesos O(1) -> acotado por una constante.
+
+Total: O(n²), dominado por el ordenamiento. Espacio auxiliar: O(n).
+
+5) Alternativa considerada
+
+La solución propuesta ordena todos los habilitados (O(h²)) para después quedarse solo con los
+primeros 20. Es más trabajo del necesario: alcanza con encontrar los 20 mejores, no con dejar
+ordenado todo el grupo.
+
+Alternativa: recorrer habilitados una sola vez, manteniendo una lista aparte de a lo sumo 20
+elementos que representa "los titulares hasta ahora", siempre en orden de prioridad. Por cada
+jugador nuevo: si esa lista tiene menos de 20, se inserta en el lugar que le corresponde
+(agregar(index, elem)); si ya tiene 20, se lo compara contra el peor de los 20 (el último) y,
+si el nuevo jugador es mejor, se lo inserta en su lugar y se saca al peor (remover(index)). Cada
+jugador se compara e inserta contra, como mucho, 20 elementos, así que el costo por jugador es
+constante y el total queda en O(h) -mejor orden que la solución propuesta-.
+
+La razón para no usarla es la lista de suplentes: si tiene que quedar ordenada por prioridad
+(para saber a quién llamar primero si falta un titular), igual hay que ordenar el resto de los
+habilitados que no entraron en el top-20, y eso vuelve a costar O(h²) -misma cota que la
+solución propuesta, pero con bastante más código propio en vez de apoyarse directamente en
+TDALista.ordenar(). Se optó por la versión simple porque, en el caso que realmente importa
+(cuando el orden de los suplentes se necesita), no hay ganancia real y el código es más corto y
+más fácil de revisar. La alternativa de "top-20 sobre la marcha" solo vale la pena si se
+confirma que el orden de los suplentes no hace falta.
+
+6) Implementación Java + JUnit
+
+Ver ProblemSet1/ejercicio29/*.java. GestorConvocatoriaTest cubre: más de 20 habilitados (se
+recortan a 20 y el resto son suplentes), prioridad de división por sobre partidas jugadas,
+desempate por orden de registro, relleno con lesionados/suspendidos de mejor división cuando
+faltan habilitados, y catálogo insuficiente o vacío (reporta déficit, no lanza excepción).
+
+7) Si la prioridad pasara a ser primero por partidas jugadas y luego por división
+
+El único cambio es el orden de las comparaciones dentro de Jugador.compareTo: primero
+partidasJugadas (ascendente), después division (descendente), y ordenRegistro se mantiene
+como último desempate. GestorConvocatoria, ResultadoConvocatoria y el resto del diseño no se
+tocan, porque ninguno conoce el criterio de prioridad en detalle: todos usan
+Comparator.naturalOrder() delegando en Jugador. Ese es justamente el objetivo de haber puesto
+el criterio ahí (punto 2) y no repartido en cada lugar que ordena jugadores.

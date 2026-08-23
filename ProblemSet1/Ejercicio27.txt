@@ -1,0 +1,73 @@
+Ejercicio 27
+Un parque de diversiones tiene una rueda de la fortuna con N cabinas, numeradas de 0 a N-1,
+dispuestas en círculo. En cada vuelta, la cabina que está en la plataforma de carga da lugar a la
+siguiente, y así sucesivamente, volviendo a la cabina 0 después de la N-1. Cada cabina tiene
+una capacidad máxima de pasajeros.
+
+1) Modelado de la estructura
+
+La rueda tiene N fijo y conocido de antemano, y siempre se recorre en el mismo sentido -> un
+arreglo circular es la estructura natural: acceso directo por índice y avance con aritmética
+modular, sin necesidad de punteros.
+
+Cabina {
+    capacidad: entero
+    pasajeros: entero      // cantidad actual de pasajeros en la cabina
+}
+
+RuedaFortuna {
+    cabinas: arreglo[0..N-1] de Cabina
+    actual: entero          // índice de la cabina que está en la plataforma
+}
+
+2) Operaciones
+
+avanzar()
+    actual <- (actual + 1) mod N
+fin
+
+bajarPasajeros()
+    cabinas[actual].pasajeros <- 0
+fin
+
+subirPasajeros(cantidad)
+    libre <- cabinas[actual].capacidad - cabinas[actual].pasajeros
+    aSubir <- min(cantidad, libre)
+    cabinas[actual].pasajeros <- cabinas[actual].pasajeros + aSubir
+    devolver aSubir     // pasajeros que efectivamente subieron (puede quedar gente afuera)
+fin
+
+3) Orden de tiempo de ejecución
+
+avanzar(): O(1) -> un cálculo de módulo, no depende de N.
+bajarPasajeros(): O(1) -> escritura directa sobre cabinas[actual].
+subirPasajeros(): O(1) -> una resta, un mínimo y una suma.
+
+Las tres son O(1) porque el arreglo da acceso directo al índice actual, sin recorrer nada.
+
+4) ¿Y si se pudieran agregar o quitar cabinas en funcionamiento?
+
+Ahí el arreglo circular deja de ser lo más adecuado. Insertar o quitar una cabina en el medio
+implica correr el resto de los elementos para mantenerlos contiguos (O(N)), y si además el
+arreglo es de tamaño fijo, agregar una cabina de más requiere reservar uno nuevo y copiar
+todo (también O(N)).
+
+En ese escenario conviene pasar a una lista circular doblemente enlazada:
+
+Cabina {
+    capacidad: entero
+    pasajeros: entero
+    siguiente: puntero a Cabina
+    anterior: puntero a Cabina
+}
+
+- avanzar() sigue siendo O(1): actual <- actual.siguiente.
+- subirPasajeros() y bajarPasajeros() siguen siendo O(1): operan sobre el nodo actual.
+- agregar/quitar una cabina junto a la actual (o teniendo la referencia al nodo) también es
+  O(1): solo se reacomodan los punteros siguiente/anterior de los vecinos, sin mover nada más.
+  (Si solo se tuviera la referencia al nodo con lista simplemente enlazada, quitarlo sería
+  O(N) porque habría que buscar su predecesor.)
+
+En resumen: con N fijo, el arreglo circular es la opción más simple y eficiente; si la
+cantidad de cabinas cambia dinámicamente, la lista circular doblemente enlazada es la que
+mantiene O(1) en todas las operaciones, incluida el alta y la baja de cabinas.
